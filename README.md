@@ -20,18 +20,6 @@ Needs clang, lld, zip and Wine (for its headers and import libraries). The paths
 
 This writes the plugin and the test programs to `build/` and the installable zip to `dist/`.
 
-## Testing
-
-The tests need an installed copy of Starfield, version 1.16.244.
-
-```sh
-cd build
-wine test.exe 'Z:\path\to\Starfield\' out.bin            # unit checks, writes every line it would show
-python3 ../test/verify.py /path/to/Starfield out.bin     # compares those lines with the game files
-wine test.exe 'Z:\path\to\Starfield\' out.bin stress     # threads, memory leaks
-wine bench.exe 'Z:\path\to\Starfield\'                   # what the mod costs
-```
-
 ## Reporting a problem
 
 Please attach `Documents\My Games\Starfield\SFSE\Logs\DualSubtitles.log` and say which game version you use.

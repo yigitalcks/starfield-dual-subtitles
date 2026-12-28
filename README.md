@@ -10,15 +10,6 @@ Download and user guide: [Nexus Mods](https://www.nexusmods.com/starfield/mods/1
 
 The text is read from your own game archives and combined in memory. Neither the mod nor this repository contains game text or other game files.
 
-## How it works
-
-Everything is in [`src/dualsubs.c`](src/dualsubs.c).
-
-- When the game loads a dialogue table (`.ilstrings`), the same table in the other language is read from the installed `.ba2` archives.
-- Each line is stored with its counterpart, then split, ordered and coloured when it is sent to the user interface.
-- The freeze key uses the game's own menu pause and holds back the update that would remove the subtitles.
-- Game functions are found by byte patterns. If one of the subtitle functions is not found, the plugin leaves the game unchanged; if only the freeze functions are missing, the freeze key is turned off.
-
 ## Building
 
 Needs clang, lld, zip and Wine (for its headers and import libraries). The paths in `build.sh` are those of Arch Linux.
@@ -45,10 +36,10 @@ wine bench.exe 'Z:\path\to\Starfield\'                   # what the mod costs
 
 Please attach `Documents\My Games\Starfield\SFSE\Logs\DualSubtitles.log` and say which game version you use.
 
-## About AI
+## AI Disclosure
 
-The code was written with AI (Claude). The mod adds no AI-generated subtitles, translations, voices or images.
+AI (Claude) was used to write the mod's code and mod page descriptions. The mod adds no AI-generated subtitles, translations, voices, images or other assets. All subtitles are the ones from your own game files.
 
 ## License
 
-[MIT](LICENSE). Starfield belongs to Bethesda Softworks; this project is not affiliated with them.
+[MIT](LICENSE).

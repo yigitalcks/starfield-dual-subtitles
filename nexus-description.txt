@@ -39,10 +39,11 @@ Translations that replace English (files ending in _en) are shown as English, un
 [size=5][b]Fonts[/b][/size]
 Both subtitles use the same font: the one the game loads for its own language. It must contain the letters of both languages, otherwise some are missing on screen.
 [list]
-[*]English, German, French, Spanish, Italian, Polish and Brazilian Portuguese work together[/*]
-[*]Japanese and Chinese need the game itself in that language. Special letters of other languages, such as ä or é, are then missing[/*]
-[*]For anything else, such as Turkish, you need a font mod that contains the letters of both languages and is made for the language your game is set to[/*]
+[*][b]English, German, French, Spanish, Italian, Polish, Brazilian Portuguese:[/b] work together, no font mod needed[/*]
+[*][b]Japanese, Simplified Chinese:[/b] set the game to that language or install a font mod with its characters. The game's own Japanese and Chinese fonts work with English, but lack letters such as ä, é or ł[/*]
+[*][b]Community translations:[/b] depends on the language. Turkish, for example, needs a font mod for ş, ğ and İ[/*]
 [/list]
+A font mod must contain the letters of both subtitle languages and support the language your game is set to. For a German game, for example, it usually includes the file Interface\fontconfig_de.txt.
 
 [size=5][b]Requirements[/b][/size]
 [list]

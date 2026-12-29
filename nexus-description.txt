@@ -1,0 +1,52 @@
+[size=5][b]Description[/b][/size]
+Shows dialogue subtitles in two languages at once, each on its own line. Useful for learning a language while you play.
+
+The text comes from your own game files. The mod contains no game text and has no .esm plugin.
+
+[size=5][b]Installation instructions[/b][/size]
+[list=1]
+[*]Install SFSE and SFSE Menu Framework.[/*]
+[*]Install this mod with Vortex.[/*]
+[*]Start the game through SFSE and turn on dialogue subtitles in the game settings.[/*]
+[/list]
+[b]The second subtitle is off at first. Press F1 in game, open Dual Subtitles and choose its language.[/b]
+
+[size=5][b]Main features[/b][/size]
+[list]
+[*][b]J[/b]: show or hide the second subtitle[/*]
+[*][b]U[/b]: freeze the game to read a subtitle, press again to continue[/*]
+[*]Languages: English, German, French, Spanish, Italian, Polish, Brazilian Portuguese[/*]
+[*]Japanese and Simplified Chinese only work if the game itself is set to that language[/*]
+[*]Other languages through community translations (see below)[/*]
+[/list]
+
+[size=5][b]Settings menu[/b][/size]
+Press F1 in game and open Dual Subtitles.
+[list]
+[*]Choose the language of each subtitle, or swap them[/*]
+[*]Change the shortcuts for the second subtitle and for freezing the game[/*]
+[*]Change the colours and the language tags, such as [EN] and [DE][/*]
+[/list]
+
+[size=5][b]Adding other languages[/b][/size]
+You can use a community translation as a subtitle, for example Turkish. Put its dialogue files into the game's Data\strings folder, named with their own language code:
+[code]starfield_tr.ilstrings
+shatteredspace_tr.ilstrings[/code]
+The language then appears in the settings menu. If letters are missing on screen, you also need a font mod for that language.
+
+Translations that replace English (files ending in _en) are shown as English, unless you rename the files.
+
+[size=5][b]Requirements[/b][/size]
+[list]
+[*][url=https://www.nexusmods.com/starfield/mods/106]SFSE[/url] (required)[/*]
+[*][url=https://www.nexusmods.com/starfield/mods/18201]SFSE Menu Framework[/url] (required*)[/*]
+[/list]
+[b]*[/b] Only for the settings menu. Without it, set Enabled=1 and SecondLanguage=de (or another language code) in Documents\My Games\Starfield\SFSE\DualSubtitles.ini.
+
+Tested on Starfield 1.16.244 (Steam, Linux/Proton) with English and German. A game update may break the mod until it is updated.
+
+[b][size=5]AI Disclosure[/size][/b]
+AI (Claude) was used to write the mod's code and mod page descriptions. The mod adds no AI-generated subtitles, translations, voices, images or other assets. All subtitles come from your own game files or from a translation you install yourself.
+
+[size=5][b]Source code[/b][/size]
+[url=https://github.com/yigitalcks/starfield-dual-subtitles]GitHub[/url]

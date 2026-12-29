@@ -50,8 +50,11 @@ void setKey(int which, int key) { // one key cannot do both
 
 static void toggleSecondSubtitle(void *task) { // main thread, if there are tasks
     (void)task;
-    if (g_freeze.addTask && isTyping())
-        return; // the key is a letter in a text
+    const char *menu = g_freeze.addTask ? openMenu() : 0;
+    if (menu) {
+        logIgnoredKey("Second subtitle", menu);
+        return;
+    }
     AcquireSRWLockExclusive(&g_lock);
     g_settings.enabled = !g_settings.enabled;
     ReleaseSRWLockExclusive(&g_lock);

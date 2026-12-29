@@ -603,16 +603,22 @@ static void testFreezeKey(void) {
 }
 
 static void testToggleKey(void) {
-    static const char *const TYPING[] = {"Console", "TextInputMenu", "ChargenMenu"};
+    static const char *const REFUSED[] = {"Console",   "TextInputMenu", "ChargenMenu",
+                                          "PauseMenu", "DataMenu",      "InventoryMenu"};
     int ok = 1;
     g_settings = DEFAULT_SETTINGS;
     g_settingsChanged = 0;
-    for (int i = 0; i < (int)COUNT(TYPING); i++) {
-        g_openMenu = TYPING[i];
+    for (int i = 0; i < (int)COUNT(REFUSED); i++) {
+        g_openMenu = REFUSED[i];
         onToggleKey();
         ok &= !g_settings.enabled && !g_settingsChanged;
     }
-    expect(ok, "toggle key: ignored while a text is typed");
+    expect(ok, "toggle key: ignored in menus and while a text is typed");
+    g_openMenu = "";
+    *g_pausing = 1;
+    onToggleKey();
+    *g_pausing = 0;
+    expect(!g_settings.enabled, "toggle key: ignored in any other menu that pauses the game");
     g_openMenu = "DialogueMenu";
     onToggleKey();
     ok = g_settings.enabled && g_settingsChanged;

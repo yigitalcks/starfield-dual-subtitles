@@ -54,25 +54,37 @@ static LONG pausingMenus(void) {
 }
 
 // ---- menus ----
-// The game is not frozen while one of the menus after the console is open. The pause uses the console's name.
-enum { CONSOLE, MAIN_MENU, LOADING_MENU, CHARACTER_EDITOR, TEXT_INPUT, MENU_COUNT };
-static const char *const MENU_NAMES[] = {"Console", "MainMenu", "LoadingMenu", "ChargenMenu",
-                                         "TextInputMenu"};
+// The keys do nothing while one of these is open. Conversations, the scanner and the ship's cockpit are not
+// among them, because subtitles are shown there. Most of these also pause the game, but not all have to.
+static const char *const MENUS[] = {
+    "Console",      "MainMenu",       "LoadingMenu",    "PauseMenu",         "TextInputMenu",
+    "ChargenMenu",  "DataMenu",       "InventoryMenu",  "SkillsMenu",        "PowersMenu",
+    "StatusMenu",   "AlmanacMenu",    "BSMissionMenu",  "GalaxyStarMapMenu", "ContainerMenu",
+    "BarterMenu",   "PickpocketMenu", "MessageBoxMenu", "ResearchMenu",      "SpaceshipEditorMenu",
+    "PhotoModeMenu"};
+#define CONSOLE 0 // position in the list
 
 static void *gameName(int menu) { // main thread: the name as a string of the game
-    static u64 names[MENU_COUNT];
+    static u64 names[COUNT(MENUS)];
     if (!names[menu])
-        g_assignString(&names[menu], MENU_NAMES[menu]);
+        g_assignString(&names[menu], MENUS[menu]);
     return &names[menu];
 }
 
-static int isOpen(u8 *ui, int menu) { // main thread
-    return g_freeze.isMenuOpen(ui, gameName(menu));
+const char *openMenu(void) {
+    u8 *ui = *g_freeze.ui;
+    if (!ui)
+        return 0;
+    for (int i = 0; i < (int)COUNT(MENUS); i++)
+        if (g_freeze.isMenuOpen(ui, gameName(i)))
+            return MENUS[i];
+    return !g_frozen && pausingMenus() > 0 ? "a menu that pauses the game" : 0;
 }
 
-int isTyping(void) {
-    u8 *ui = *g_freeze.ui;
-    return ui && (isOpen(ui, CONSOLE) || isOpen(ui, TEXT_INPUT) || isOpen(ui, CHARACTER_EDITOR));
+void logIgnoredKey(const char *key, const char *menu) {
+    static int logged;
+    if (logged++ < 40)
+        logLine("%s key ignored: %s is open", key, menu);
 }
 
 // ---- holding the subtitles ----
@@ -109,14 +121,9 @@ static void applyFreeze(void *task) { // main thread: makes g_frozen what g_want
         return;
     }
     if (want) {
-        const char *open = pausingMenus() > 0 ? "a menu" : 0;
-        for (int menu = MAIN_MENU; menu < MENU_COUNT && !open; menu++)
-            if (isOpen(ui, menu))
-                open = MENU_NAMES[menu];
-        if (open) {
-            static int logged;
-            if (logged++ < 20)
-                logLine("Freeze key ignored: %s is open", open);
+        const char *menu = openMenu();
+        if (menu) {
+            logIgnoredKey("Freeze", menu);
             InterlockedCompareExchange(&g_wantFrozen, 0, 1);
             return;
         }

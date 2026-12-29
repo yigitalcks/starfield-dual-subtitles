@@ -27,6 +27,7 @@ extern volatile LONG g_wantFrozen, g_frozen; // what was asked for, and what is 
 
 int findFreezeFunctions(u8 *module);
 int hookSubtitleUpdate(void);
-int isTyping(void);     // main thread only: the console or a menu with a text field is open
+const char *openMenu(void); // main thread only: the open menu in which the keys do nothing, 0 = none
+void logIgnoredKey(const char *key, const char *menu);
 void setFrozen(int on); // from any thread; happens a moment later on the main thread
 void watchFreeze(void); // call regularly: ends the freeze when a menu opens

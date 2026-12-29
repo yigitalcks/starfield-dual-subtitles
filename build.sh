@@ -1,14 +1,44 @@
 #!/bin/sh
-# Needs clang, lld and wine (headers + import libraries). Output: build/ and the Vortex zip in dist/
-set -e; cd "$(dirname "$0")"; mkdir -p build dist
-L=/usr/lib/wine/x86_64-windows
-F="--target=x86_64-w64-windows-gnu -O2 -ffreestanding -fno-stack-protector -mno-stack-arg-probe -fms-extensions -nostdinc -isystem $(clang -print-resource-dir)/include -isystem /usr/include/wine/msvcrt -isystem /usr/include/wine/windows -Wall -Wno-misleading-indentation -Wno-unknown-pragmas -Wno-ignored-pragma-intrinsic -Wno-unused-function -Wno-inconsistent-dllimport"
-K="$L/libkernel32.a $L/libuser32.a $L/libshell32.a"
-clang $F -c src/dualsubs.c -o build/dualsubs.o
-lld-link /dll /out:build/DualSubtitles.dll /entry:DllMain /nodefaultlib /subsystem:windows /Brepro build/dualsubs.o $K
-clang $F -c test/test.c -o build/test.o
-lld-link /out:build/test.exe /entry:start /nodefaultlib /subsystem:console build/test.o $K
-clang $F -c test/bench.c -o build/bench.o
-lld-link /out:build/bench.exe /entry:benchStart /nodefaultlib /subsystem:console build/bench.o $K
-rm -rf build/pkg; mkdir -p build/pkg/SFSE/Plugins; cp build/DualSubtitles.dll build/pkg/SFSE/Plugins/
-(cd build/pkg && zip -qr "../../dist/Dual Subtitles 1.4.9.zip" SFSE)
+# Builds the plugin, the test programs (build/) and the zip for Vortex (dist/).
+# Needs clang, lld, zip and Wine's headers and import libraries. Their folders on other systems than Arch Linux:
+#   WINE_INCLUDE=/usr/include/wine/wine WINE_LIB=/usr/lib/x86_64-linux-gnu/wine/x86_64-windows ./build.sh
+set -eu
+cd "$(dirname "$0")"
+
+VERSION=1.5.0 # the only place; a release needs the tag v1.5.0
+
+WINE_INCLUDE=${WINE_INCLUDE:-/usr/include/wine}
+WINE_LIB=${WINE_LIB:-/usr/lib/wine/x86_64-windows}
+for needed in "$WINE_INCLUDE/windows/windows.h" "$WINE_LIB/libkernel32.a"; do
+  [ -f "$needed" ] || { echo "Not found: $needed (set WINE_INCLUDE and WINE_LIB)" >&2; exit 1; }
+done
+
+# 1.5.0 -> 10500, the number that SFSE writes into its log
+PLUGIN_VERSION=$(echo "$VERSION" | awk -F. '{ print $1 * 10000 + $2 * 100 + $3 }')
+LIBS="$WINE_LIB/libkernel32.a $WINE_LIB/libuser32.a $WINE_LIB/libshell32.a"
+# A Windows DLL without the C library: -ffreestanding -nostdinc -fno-stack-protector -mno-stack-arg-probe
+FLAGS="--target=x86_64-w64-windows-gnu -O2 -ffreestanding -fno-stack-protector -mno-stack-arg-probe -fms-extensions
+  -nostdinc -isystem $(clang -print-resource-dir)/include -isystem $WINE_INCLUDE/msvcrt -isystem $WINE_INCLUDE/windows
+  -D_ACRTIMP= -D_CRTIMP= -DVERSION=\"$VERSION\" -DPLUGIN_VERSION=$PLUGIN_VERSION
+  -Wall -Wextra -Wno-missing-field-initializers -Wno-unknown-pragmas -Wno-ignored-pragma-intrinsic -Wno-inconsistent-dllimport"
+
+rm -rf build/obj build/pkg
+mkdir -p build/obj build/pkg/SFSE/Plugins dist
+
+# The plugin: every file in src/ is compiled by itself, then all are linked together.
+for file in src/*.c; do
+  clang $FLAGS -c "$file" -o "build/obj/$(basename "$file" .c).o"
+done
+lld-link /dll /out:build/DualSubtitles.dll /entry:DllMain /nodefaultlib /subsystem:windows /Brepro build/obj/*.o $LIBS
+
+# The test programs include the files of src/ themselves.
+for name in unit game bench; do
+  clang $FLAGS -Wno-unused-function -c "test/$name.c" -o "build/$name.obj"
+  lld-link "/out:build/$name.exe" /entry:start /nodefaultlib /subsystem:console "build/$name.obj" $LIBS
+done
+
+cp build/DualSubtitles.dll build/pkg/SFSE/Plugins/
+zip="dist/Dual Subtitles $VERSION.zip"
+rm -f "$zip"
+(cd build/pkg && zip -qrX "../../$zip" SFSE)
+echo "$zip"

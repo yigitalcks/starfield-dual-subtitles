@@ -10,20 +10,34 @@ permissions:
 jobs:
   release:
     runs-on: ubuntu-latest
-    container: archlinux:latest 
+    container: archlinux:latest
     steps:
       - name: Requirements
         run: pacman -Syu --noconfirm git clang lld wine zip github-cli
 
       - uses: actions/checkout@v7
 
+      - name: Release notes
+        run: |
+          awk -v heading="## ${GITHUB_REF_NAME#v}" '/^## /{ on = ($0 == heading); next } on' CHANGELOG.md > notes.md
+          if ! grep -q '[^[:space:]]' notes.md; then
+            echo "::error::CHANGELOG.md has no notes for $GITHUB_REF_NAME"
+            exit 1
+          fi
+
       - name: Compile
         run: ./build.sh
+
+      - name: Test
+        run: test/run.sh
 
       - name: Release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           zip="dist/Dual Subtitles ${GITHUB_REF_NAME#v}.zip"
-          test -f "$zip"  
-          gh release create "$GITHUB_REF_NAME" "$zip" --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes
+          if [ ! -f "$zip" ]; then
+            echo "::error::The tag $GITHUB_REF_NAME does not match VERSION in build.sh"
+            exit 1
+          fi
+          gh release create "$GITHUB_REF_NAME" "$zip" --repo "$GITHUB_REPOSITORY" --verify-tag --notes-file notes.md

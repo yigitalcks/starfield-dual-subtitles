@@ -17,6 +17,14 @@ jobs:
 
       - uses: actions/checkout@v7
 
+      - name: Release notes
+        run: |
+          awk -v heading="## ${GITHUB_REF_NAME#v}" '/^## /{ on = ($0 == heading); next } on' CHANGELOG.md > notes.md
+          if ! grep -q '[^[:space:]]' notes.md; then
+            echo "::error::CHANGELOG.md has no notes for $GITHUB_REF_NAME"
+            exit 1
+          fi
+
       - name: Compile
         run: ./build.sh
 
@@ -32,4 +40,4 @@ jobs:
             echo "::error::The tag $GITHUB_REF_NAME does not match VERSION in build.sh"
             exit 1
           fi
-          gh release create "$GITHUB_REF_NAME" "$zip" --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes
+          gh release create "$GITHUB_REF_NAME" "$zip" --repo "$GITHUB_REPOSITORY" --verify-tag --notes-file notes.md

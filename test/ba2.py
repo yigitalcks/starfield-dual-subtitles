@@ -1,17 +1,41 @@
-# Minimal BA2 (GNRL) reader for verify.py
-import struct,zlib
-def index(p):
-    f=open(p,'rb'); m,v,t,n,no=struct.unpack('<4sI4sIQ',f.read(24))
-    if m!=b'BTDX' or t!=b'GNRL': return v,t,{}
-    if v in(2,3): f.read(8 if v==2 else 12)
-    r=[struct.unpack('<I4sIIQIII',f.read(36)) for _ in range(n)]; f.seek(no); o={}
-    for e in r:
-        l,=struct.unpack('<H',f.read(2)); o[f.read(l).decode('utf8','replace').replace('\\','/').lower()]=(e[4],e[5],e[6])
-    return v,t,o
-def read(p,e):
-    f=open(p,'rb'); f.seek(e[0]); d=f.read(e[1] or e[2]); return zlib.decompress(d) if e[1] else d
-def strings(d):
-    n,=struct.unpack_from('<I',d); b=8+8*n; o={}
-    for i in range(n):
-        k,q=struct.unpack_from('<II',d,8+8*i); l,=struct.unpack_from('<I',d,b+q); o[k]=d[b+q+4:b+q+4+l].rstrip(b'\0')
-    return o
+"""A small reader for the game's .ba2 archives (general kind) and string tables, used by verify.py."""
+import struct
+import zlib
+
+
+def index(path):
+    """Returns (version, kind, {name: (position, packed size, size)}). Names are lower case with "/"."""
+    with open(path, "rb") as file:
+        magic, version, kind, count, names_at = struct.unpack("<4sI4sIQ", file.read(24))
+        if magic != b"BTDX" or kind != b"GNRL":
+            return version, kind, {}
+        file.read({2: 8, 3: 12}.get(version, 0))
+        records = [struct.unpack("<I4sIIQIII", file.read(36)) for _ in range(count)]
+        file.seek(names_at)
+        files = {}
+        for record in records:
+            (length,) = struct.unpack("<H", file.read(2))
+            name = file.read(length).decode("utf8", "replace").replace("\\", "/").lower()
+            files[name] = record[4:7]
+        return version, kind, files
+
+
+def read(path, entry):
+    position, packed, size = entry
+    with open(path, "rb") as file:
+        file.seek(position)
+        data = file.read(packed or size)
+    return zlib.decompress(data) if packed else data
+
+
+def strings(data):
+    """Returns {id: text} of an .ilstrings file."""
+    (count,) = struct.unpack_from("<I", data)
+    texts_at = 8 + 8 * count
+    result = {}
+    for i in range(count):
+        line, offset = struct.unpack_from("<II", data, 8 + 8 * i)
+        start = texts_at + offset
+        (length,) = struct.unpack_from("<I", data, start)
+        result[line] = data[start + 4:start + 4 + length].rstrip(b"\0")
+    return result

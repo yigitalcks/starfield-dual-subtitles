@@ -1,0 +1,25 @@
+name: Test
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    container: archlinux:latest
+    steps:
+      - name: Requirements
+        run: pacman -Syu --noconfirm git clang lld wine zip
+
+      - uses: actions/checkout@v7
+
+      - name: Compile
+        run: ./build.sh
+
+      - name: Test
+        run: test/run.sh

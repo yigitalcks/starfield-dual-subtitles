@@ -16,7 +16,7 @@ The text comes from your own game files. The mod contains no game text and has n
 [*][b]J[/b]: show or hide the second subtitle[/*]
 [*][b]U[/b]: freeze the game to read a subtitle, press again to continue[/*]
 [*]Languages: English, German, French, Spanish, Italian, Polish, Brazilian Portuguese[/*]
-[*]Japanese and Simplified Chinese only work if the game itself is set to that language[/*]
+[*]Japanese and Simplified Chinese (see Fonts below)[/*]
 [*]Other languages through community translations (see below)[/*]
 [/list]
 
@@ -32,9 +32,17 @@ Press F1 in game and open Dual Subtitles.
 You can use a community translation as a subtitle, for example Turkish. Put its dialogue files into the game's Data\strings folder, named with their own language code:
 [code]starfield_tr.ilstrings
 shatteredspace_tr.ilstrings[/code]
-The language then appears in the settings menu. If letters are missing on screen, you also need a font mod for that language.
+The language then appears in the settings menu.
 
 Translations that replace English (files ending in _en) are shown as English, unless you rename the files.
+
+[size=5][b]Fonts[/b][/size]
+Both subtitles use the same font: the one the game loads for its own language. It must contain the letters of both languages, otherwise some are missing on screen.
+[list]
+[*]English, German, French, Spanish, Italian, Polish and Brazilian Portuguese work together[/*]
+[*]Japanese and Chinese need the game itself in that language. Special letters of other languages, such as ä or é, are then missing[/*]
+[*]For anything else, such as Turkish, you need a font mod that contains the letters of both languages and is made for the language your game is set to[/*]
+[/list]
 
 [size=5][b]Requirements[/b][/size]
 [list]

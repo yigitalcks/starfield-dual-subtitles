@@ -84,6 +84,7 @@ void start(void) {
     lstrcpyA(text, "An ordinary interface text");
     MEASURE("ordinary text, without the mod", 1000000, g_origSendByIndex(value, 0, 0, 0));
     MEASURE("ordinary text", 1000000, g_sendByIndex(value, 0, 0, 0));
+    MEASURE("ordinary text, sent by name", 1000000, g_sendByName(value, 0, 0, (u64) "sSpeakerName"));
     g_lookup(&table, FULL_LINE, &stored);
     lstrcpyA(text, stored.text);
     if (!findMark(text))

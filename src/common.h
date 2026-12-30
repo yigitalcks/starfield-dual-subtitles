@@ -10,6 +10,8 @@ typedef unsigned long long u64;
 #define COUNT(array) (sizeof(array) / sizeof((array)[0]))
 #define NOINLINE __attribute__((noinline)) // keeps big local buffers off the stack of the calling function
 
+int sameText(const char *a, const char *b); // exactly the same; lstrcmpA follows language rules and is slow
+
 void *memAlloc(size_t size); // 0 when there is no memory left
 void memFree(void *p);       // 0 is allowed
 

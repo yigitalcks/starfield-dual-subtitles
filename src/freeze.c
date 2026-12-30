@@ -1,4 +1,5 @@
 #include "freeze.h"
+#include "history.h"
 #include "memory.h"
 
 Freeze g_freeze;
@@ -54,15 +55,16 @@ static LONG pausingMenus(void) {
 }
 
 // ---- menus ----
-// The keys do nothing while one of these is open. Conversations, the scanner and the ship's cockpit are not
-// among them, because subtitles are shown there. Most of these also pause the game, but not all have to.
+// The keys do nothing while one of these is open, except for the conversations at the end. The scanner and
+// the ship's cockpit are missing: subtitles are shown there. Most of these menus also pause the game.
 static const char *const MENUS[] = {
-    "Console",      "MainMenu",       "LoadingMenu",    "PauseMenu",         "TextInputMenu",
-    "ChargenMenu",  "DataMenu",       "InventoryMenu",  "SkillsMenu",        "PowersMenu",
-    "StatusMenu",   "AlmanacMenu",    "BSMissionMenu",  "GalaxyStarMapMenu", "ContainerMenu",
-    "BarterMenu",   "PickpocketMenu", "MessageBoxMenu", "ResearchMenu",      "SpaceshipEditorMenu",
-    "PhotoModeMenu"};
-#define CONSOLE 0 // position in the list
+    "Console",       "MainMenu",       "LoadingMenu",     "PauseMenu",         "TextInputMenu",
+    "ChargenMenu",   "DataMenu",       "InventoryMenu",   "SkillsMenu",        "PowersMenu",
+    "StatusMenu",    "AlmanacMenu",    "BSMissionMenu",   "GalaxyStarMapMenu", "ContainerMenu",
+    "BarterMenu",    "PickpocketMenu", "MessageBoxMenu",  "ResearchMenu",      "SpaceshipEditorMenu",
+    "PhotoModeMenu", "DialogueMenu",   "ShipDialogueMenu"};
+#define CONSOLE 0                        // position in the list
+#define CONVERSATIONS (COUNT(MENUS) - 2) // the last two are the conversations: there the keys do work
 
 static void *gameName(int menu) { // main thread: the name as a string of the game
     static u64 names[COUNT(MENUS)];
@@ -75,10 +77,18 @@ const char *openMenu(void) {
     u8 *ui = *g_freeze.ui;
     if (!ui)
         return 0;
-    for (int i = 0; i < (int)COUNT(MENUS); i++)
+    for (int i = 0; i < (int)CONVERSATIONS; i++)
         if (g_freeze.isMenuOpen(ui, gameName(i)))
             return MENUS[i];
     return !g_frozen && pausingMenus() > 0 ? "a menu that pauses the game" : 0;
+}
+
+static int inConversation(void) { // main thread
+    u8 *ui = *g_freeze.ui;
+    for (int i = CONVERSATIONS; ui && i < (int)COUNT(MENUS); i++)
+        if (g_freeze.isMenuOpen(ui, gameName(i)))
+            return 1;
+    return 0;
 }
 
 void logIgnoredKey(const char *key, const char *menu) {
@@ -100,6 +110,7 @@ static void onSubtitleUpdate(void *self) { // main thread
             return;
         holding = 0;
     }
+    setConversation(inConversation());
     g_freeze.origSubtitleUpdate(self);
 }
 

@@ -5,6 +5,7 @@ An SFSE plugin for Starfield that shows dialogue subtitles in two languages at o
 Download and user guide: [Nexus Mods](https://www.nexusmods.com/starfield/mods/19312)
 
 - **J** shows or hides the second subtitle, **U** freezes the game while the subtitles stay on screen.
+- While a conversation is frozen, **H** shows what has been said so far, in both languages and with your own answers. The up and down arrow keys scroll. These keys can be changed too. This needs SFSE Menu Framework.
 - Languages, keys and colours are changed in game through [SFSE Menu Framework](https://www.nexusmods.com/starfield/mods/18201) (F1 > Dual Subtitles), or in `Documents\My Games\Starfield\SFSE\DualSubtitles.ini`.
 - The second subtitle is off until you turn it on and choose its language.
 
@@ -23,6 +24,8 @@ The language then appears in the settings next to the official ones, and the gam
 
 Both subtitles are drawn with the font the game loads for its own language, so that font must contain the letters of both. The normal one lacks some letters (for Turkish: ş Ş Ğ İ). They need a font mod that has the letters of both languages and is made for the language the game is set to (`fontconfig_<language>.txt`).
 
+The conversation history uses the font of SFSE Menu Framework instead. If letters are missing there, turn them on in its settings under *Glyph coverage*, for example Turkish, Polish or Japanese.
+
 ## Building
 
 Needs clang, lld, zip and Wine (for its headers and import libraries). The paths in `build.sh` are those of Arch Linux.
@@ -39,7 +42,7 @@ Please attach `Documents\My Games\Starfield\SFSE\Logs\DualSubtitles.log` and say
 
 ## AI Disclosure
 
-AI (Claude) was used to write the mod's code and mod page descriptions. The mod adds no AI-generated subtitles, translations, voices, images or other assets. All subtitles come from your own game files or from a translation you installed yourself.
+AI (Claude) was used to write the mod's code and mod page descriptions. The mod adds no AI-generated subtitles, translations, voices, images or other assets. All subtitles come from your own game files or from a translation you install yourself.
 
 ## License
 

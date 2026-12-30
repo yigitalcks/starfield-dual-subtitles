@@ -25,10 +25,11 @@ const Settings DEFAULT_SETTINGS = {
     .enabled = 0,
     .first = NO_LANGUAGE,
     .second = NO_LANGUAGE,
-    .toggleKey = 'J',
-    .freezeKey = 'U',
+    .keys =
+        {[TOGGLE_KEY] = 'J', [FREEZE_KEY] = 'U', [HISTORY_KEY] = 'H', [UP_KEY] = VK_UP, [DOWN_KEY] = VK_DOWN},
     .showTags = 1,
     .useFirstColor = 0,
+    .showHistory = 1,
     .colors = {[FIRST_TAG] = {0.878f, 0.627f, 0.251f},
                [FIRST_TEXT] = {0.827f, 0.827f, 0.827f},
                [SECOND_TAG] = {0.353f, 0.663f, 1.0f},
@@ -101,7 +102,13 @@ int colorFromText(const char *text, float *color) {
     return 1;
 }
 
+static const char *const NAMED_KEYS[] = {"PageUp", "PageDown", "End", "Home", "Left", "Up", "Right", "Down"};
+#define FIRST_NAMED_KEY VK_PRIOR // the codes of these keys follow each other in this order
+
 int keyFromText(const char *text) {
+    for (int i = 0; i < (int)COUNT(NAMED_KEYS); i++)
+        if (!lstrcmpiA(text, NAMED_KEYS[i]))
+            return FIRST_NAMED_KEY + i;
     char c = text[0];
     if (c >= 'a' && c <= 'z')
         c -= 32;
@@ -120,6 +127,8 @@ int keyFromText(const char *text) {
 void keyToText(char *text, int key) {
     if (key >= VK_F1 && key <= VK_F1 + 23)
         wsprintfA(text, "F%d", key - VK_F1 + 1);
+    else if (key >= FIRST_NAMED_KEY && key < FIRST_NAMED_KEY + (int)COUNT(NAMED_KEYS))
+        lstrcpyA(text, NAMED_KEYS[key - FIRST_NAMED_KEY]);
     else if (key) {
         text[0] = (char)key;
         text[1] = 0;
@@ -130,6 +139,9 @@ void keyToText(char *text, int key) {
 // ---- the settings file ----
 static const wchar_t *const COLOR_KEYS[] = {L"FirstNameColor", L"FirstTextColor", L"SecondNameColor",
                                             L"SecondTextColor"}; // same order as Settings.colors
+
+static const wchar_t *const KEY_KEYS[] = {L"ToggleKey", L"FreezeKey", L"HistoryKey", L"ScrollUpKey",
+                                          L"ScrollDownKey"}; // same order as Settings.keys
 
 static void iniGet(const wchar_t *key, char *value, int size) { // empty when the key is missing
     wchar_t wide[64];
@@ -160,20 +172,23 @@ NOINLINE void loadSettings(void) {
     iniGet(L"SecondLanguage", value, 64);
     if (value[0])
         s.second = languageFromCode(value);
-    iniGet(L"ToggleKey", value, 64);
-    if (value[0])
-        s.toggleKey = keyFromText(value);
-    iniGet(L"FreezeKey", value, 64);
-    if (value[0])
-        s.freezeKey = keyFromText(value);
-    if (s.freezeKey == s.toggleKey)
-        s.freezeKey = 0;
+    for (int i = 0; i < KEY_COUNT; i++) {
+        iniGet(KEY_KEYS[i], value, 64);
+        if (value[0])
+            s.keys[i] = keyFromText(value);
+        for (int k = 0; k < i; k++)
+            if (s.keys[k] == s.keys[i]) // one key cannot do both
+                s.keys[i] = 0;
+    }
     iniGet(L"ShowNames", value, 64);
     if (value[0])
         s.showTags = value[0] != '0';
     iniGet(L"UseFirstTextColor", value, 64);
     if (value[0])
         s.useFirstColor = value[0] != '0';
+    iniGet(L"ShowHistory", value, 64);
+    if (value[0])
+        s.showHistory = value[0] != '0';
     for (int i = 0; i < 4; i++) {
         iniGet(COLOR_KEYS[i], value, 64);
         colorFromText(value, s.colors[i]);
@@ -189,12 +204,13 @@ NOINLINE void saveSettings(void) {
     iniPut(L"Enabled", s.enabled ? "1" : "0");
     iniPut(L"FirstLanguage", s.first < 0 ? "" : g_languages[s.first].code);
     iniPut(L"SecondLanguage", s.second < 0 ? "" : g_languages[s.second].code);
-    keyToText(value, s.toggleKey);
-    iniPut(L"ToggleKey", value);
-    keyToText(value, s.freezeKey);
-    iniPut(L"FreezeKey", value);
+    for (int i = 0; i < KEY_COUNT; i++) {
+        keyToText(value, s.keys[i]);
+        iniPut(KEY_KEYS[i], value);
+    }
     iniPut(L"ShowNames", s.showTags ? "1" : "0");
     iniPut(L"UseFirstTextColor", s.useFirstColor ? "1" : "0");
+    iniPut(L"ShowHistory", s.showHistory ? "1" : "0");
     for (int i = 0; i < 4; i++) {
         colorToText(value, s.colors[i]);
         iniPut(COLOR_KEYS[i], value);

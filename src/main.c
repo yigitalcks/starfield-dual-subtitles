@@ -5,9 +5,10 @@
 //   lines.c      packs all languages of a line into one text, and unpacks it for the screen
 //   hooks.c      connects this to the game: tables, single lines, texts for the user interface
 //   freeze.c     freezes the game while the subtitles stay
+//   history.c    remembers the lines of a conversation
 //   languages.c  which languages are shown and loaded
 //   settings.c   settings and their file
-//   menu.c       settings page in the game
+//   menu.c       settings page in the game, and the panel with the conversation so far
 //   keys.c       background thread: keys, language changes, saving
 //   memory.c     finds and changes code of the running game
 //   common.c     memory, log
@@ -21,7 +22,7 @@
 #include "menu.h"
 #include "sfse.h"
 
-// VERSION ("1.5.0") and PLUGIN_VERSION (10500) come from build.sh.
+// VERSION ("1.6.0") and PLUGIN_VERSION (10600) come from build.sh.
 
 __declspec(dllexport) SFSEPluginVersionData SFSEPlugin_Version = {
     .dataVersion = 1,
@@ -95,6 +96,8 @@ __declspec(dllexport) BOOLEAN SFSEPlugin_Load(const SFSEInterface *sfse) {
         g_freeze.addTask = tasks->AddTask;
     else
         logLine("Freeze key: not available with this game version");
+    if (g_freeze.addTask && !hookReadAnswer(findReadAnswer(game)))
+        logLine("The player's answers are not part of the conversation panel with this game version");
 
     HANDLE thread = CreateThread(0, 0, backgroundThread, 0, 0, 0);
     if (thread)

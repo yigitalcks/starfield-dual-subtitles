@@ -9,6 +9,7 @@
 #include "../src/languages.c"
 #include "../src/tables.c"
 #include "../src/lines.c"
+#include "../src/history.c"
 #include "../src/hooks.c"
 #include "../src/freeze.c"
 #include "../src/keys.c"

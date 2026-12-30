@@ -27,6 +27,10 @@ static int gameIsInFront(void) {
     return process == GetCurrentProcessId();
 }
 
+int isKeyHeld(int key) {
+    return isDown(key) && gameIsInFront();
+}
+
 static int pressedKey(void) { // one that can be chosen, or 0
     for (int key = '0'; key <= 'Z'; key++)
         if ((key <= '9' || key >= 'A') && isDown(key))

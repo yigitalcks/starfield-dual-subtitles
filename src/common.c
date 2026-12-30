@@ -29,6 +29,12 @@ int memcmp(const void *a, const void *b, size_t n) {
 
 int _fltused = 0; // the linker asks for this when floating point numbers are used
 
+int sameText(const char *a, const char *b) {
+    while (*a && *a == *b)
+        a++, b++;
+    return *a == *b;
+}
+
 // ---- memory ----
 void *memAlloc(size_t size) {
     return HeapAlloc(GetProcessHeap(), 0, size ? size : 1);

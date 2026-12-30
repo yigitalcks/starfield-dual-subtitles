@@ -262,3 +262,44 @@ NOINLINE char *renderLine(const char *stored, const char *mark, int firstOnly, u
     ReleaseSRWLockShared(&g_lock);
     return result;
 }
+
+// ---- the texts for the conversation panel ----
+static char *withoutMarkup(const Text *text) {
+    char *result = memAlloc((size_t)text->length + 1), *to = result;
+    int inTag = 0;
+    for (u32 i = 0; result && i < text->length; i++) {
+        char c = (char)text->bytes[i];
+        if (c == '<')
+            inTag = 1;
+        if (!inTag)
+            *to++ = c;
+        if (c == '>')
+            inTag = 0;
+    }
+    if (result)
+        *to = 0;
+    return result;
+}
+
+int plainTexts(const char *stored, const char *mark, char *texts[2], int languages[2]) {
+    StoredLine line;
+    int count = 0;
+    AcquireSRWLockShared(&g_lock);
+    Text show[2] = {{(const u8 *)stored, (u32)lstrlenA(stored), gameLanguage()}, {0, 0, 0}};
+    if (mark && unpack(stored, mark, &line)) {
+        int wanted[2];
+        chooseLanguages(&g_settings, &wanted[0], &wanted[1]);
+        chooseTexts(&line, wanted, show);
+        int same = show[0].length == show[1].length && show[1].bytes &&
+                   !memcmp(show[0].bytes, show[1].bytes, show[0].length);
+        if (!g_settings.enabled || same)
+            show[1].bytes = 0;
+    }
+    for (int i = 0; i < 2 && show[i].bytes; i++) {
+        texts[count] = withoutMarkup(&show[i]);
+        languages[count] = show[i].language;
+        count += texts[count] != 0;
+    }
+    ReleaseSRWLockShared(&g_lock);
+    return count;
+}

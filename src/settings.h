@@ -27,6 +27,7 @@ typedef struct {
     int toggleKey, freezeKey; // virtual key codes, 0 = no key
     int showTags;             // [EN] and [DE] in front of the lines
     int useFirstColor;        // colour the text of the first subtitle too
+    int showHistory;          // show the conversation so far while the game is frozen
     float colors[4][3];       // red, green, blue from 0 to 1
 } Settings;
 

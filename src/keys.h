@@ -7,3 +7,4 @@ extern volatile LONG g_waitingForKey; // the key the user is choosing on the set
 
 void setKey(int which, int key);
 DWORD WINAPI backgroundThread(void *unused);
+int isKeyHeld(int key); // right now, and the game has the keyboard; from any thread

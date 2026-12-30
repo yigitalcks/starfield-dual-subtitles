@@ -7,7 +7,7 @@
 // only printed: when the mod works in the game, add a row below.
 typedef struct {
     u32 loadTable, lookup, sendByIndex, sendByName, assignString, language;
-    u32 game, ui, pause, isMenuOpen, subtitleUpdate, pauseCounter;
+    u32 game, ui, pause, isMenuOpen, subtitleUpdate, pauseCounter, readAnswer;
 } Addresses;
 
 static const struct {
@@ -28,7 +28,8 @@ static const struct {
       .pause = 0x2544a40,
       .isMenuOpen = 0x2544ec0,
       .subtitleUpdate = 0x1ee03e0,
-      .pauseCounter = 0x4b4}},
+      .pauseCounter = 0x4b4,
+      .readAnswer = 0x1eb9af0}},
 };
 
 static void testLanguageSetting(u8 *exe, u32 address) {
@@ -61,7 +62,9 @@ static void testExe(const wchar_t *folder) {
     expect(textFound, "exe: text functions found");
     expect(freezeFound, "exe: functions for the freeze key found");
     expect(language != 0, "exe: language setting found");
-    if (!textFound || !freezeFound || !language)
+    u8 *readAnswer = exe ? findReadAnswer(exe) : 0;
+    expect(readAnswer != 0, "exe: function for the player's answers found");
+    if (!textFound || !freezeFound || !language || !readAnswer)
         return;
 
 #define OFFSET(p) ((u32)((u8 *)(p) - exe))
@@ -76,10 +79,11 @@ static void testExe(const wchar_t *folder) {
                        .pause = OFFSET(g_freeze.pause),
                        .isMenuOpen = OFFSET(g_freeze.isMenuOpen),
                        .subtitleUpdate = OFFSET(g_freeze.subtitleUpdate),
-                       .pauseCounter = g_freeze.pauseCounter};
-    static const char *const NAMES[] = {"loadTable",    "lookup",     "sendByIndex",    "sendByName",
-                                        "assignString", "language",   "game",           "ui",
-                                        "pause",        "isMenuOpen", "subtitleUpdate", "pauseCounter"};
+                       .pauseCounter = g_freeze.pauseCounter,
+                       .readAnswer = OFFSET(readAnswer)};
+    static const char *const NAMES[] = {
+        "loadTable", "lookup", "sendByIndex", "sendByName",     "assignString", "language",  "game",
+        "ui",        "pause",  "isMenuOpen",  "subtitleUpdate", "pauseCounter", "readAnswer"};
     u32 stamp = ((IMAGE_NT_HEADERS64 *)(exe + ((IMAGE_DOS_HEADER *)exe)->e_lfanew))->FileHeader.TimeDateStamp;
     const Addresses *known = 0;
     for (int i = 0; i < (int)COUNT(KNOWN_VERSIONS); i++)

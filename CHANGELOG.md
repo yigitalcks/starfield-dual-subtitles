@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.6.0
+- Added: conversation history. While a conversation is frozen (U), press H to read what has been said so far, in both languages and with your own answers. Scroll with the up and down arrow keys. Needs SFSE Menu Framework
+- Improved: the note about Japanese and Chinese in the settings menu also mentions font mods
+
 ## 1.5.0
 - Added: use community translations for languages the game does not include, such as Turkish
 - Fixed: the shortcut for the second subtitle no longer reacts in menus or while you type

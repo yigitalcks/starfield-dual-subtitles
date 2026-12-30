@@ -17,3 +17,8 @@ extern AssignStringFn g_assignString; // gives a string of the game a new text
 
 int findTextFunctions(u8 *module, TextFunctions *found); // 0 = this game version is not supported
 int installTextHooks(const TextFunctions *functions); // 0 = failed; some hooks may be installed all the same
+
+// The player's answers, for the conversation panel.
+typedef u32 *(*ReadAnswerFn)(u32 *id, void *event);
+u8 *findReadAnswer(u8 *module); // 0 = not found
+int hookReadAnswer(u8 *readAnswer);

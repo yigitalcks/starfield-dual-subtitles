@@ -676,6 +676,155 @@ static void testHeldSubtitles(void) {
     *menuPaused = 0;
 }
 
+// ---- history.c and the conversation panel ----
+static int g_windows, g_scrolls;
+static void uiVec(Vec2 a, int when, Vec2 b) {
+    (void)a, (void)when, (void)b;
+}
+static void uiSize(Vec2 a, int when) {
+    (void)a, (void)when;
+}
+static void uiFloat(float f) {
+    (void)f;
+}
+static void uiScroll(float f) {
+    (void)f;
+    g_scrolls++;
+}
+static BOOLEAN uiBegin(const char *title, u8 *open, int flags) {
+    (void)title, (void)open, (void)flags;
+    g_windows++;
+    return 1;
+}
+static void uiNothing(void) {
+}
+static Viewport *uiViewport(void) {
+    static Viewport screen = {.size = {1920, 1080}};
+    return &screen;
+}
+static float g_scrollY = 1000, g_alpha;
+static void uiPushVar(int what, float value) {
+    (void)what;
+    g_alpha = value;
+}
+static BOOLEAN uiBeginChild(const char *id, Vec2 size, int childFlags, int flags) {
+    (void)id, (void)size, (void)childFlags, (void)flags;
+    return 1;
+}
+static float uiGetScroll(void) {
+    return g_scrollY;
+}
+static void uiSetScroll(float y) {
+    g_scrollY = y;
+}
+static const char *panelWith(int keyIsHeld, int direction) { // one frame
+    g_page[0] = 0;
+    showPanel(keyIsHeld, direction);
+    return g_page;
+}
+static const char *panel(void) {
+    return panelWith(0, 0);
+}
+
+static void testHistory(void) {
+    static const u8 UNDO[] = {0x41, 0x5f, 0x41, 0x5e, 0x41, 0x5d, 0x41, 0x5c, 0x5f, 0x5e, 0x5b, 0x5d}; // pops
+    g_freeze.subtitleUpdate = standIn(SIG_SUBTITLE_UPDATE, 16, UNDO, sizeof UNDO, gameUpdateSubtitles);
+    expect(hookSubtitleUpdate(), "history: update hooked");
+    SubtitleUpdateFn update = (SubtitleUpdateFn)g_freeze.subtitleUpdate;
+    g_panel.igSetNextWindowPos = uiVec;
+    g_panel.igSetNextWindowSize = uiSize;
+    g_panel.igSetNextWindowBgAlpha = g_panel.igPushTextWrapPos = uiFloat;
+    g_panel.igSetScrollHereY = uiScroll;
+    g_panel.igBegin = uiBegin;
+    g_panel.igEnd = g_panel.igPopTextWrapPos = uiNothing;
+    g_panel.igGetMainViewport = uiViewport;
+    g_panel.igEndChild = uiNothing;
+    g_panel.igBeginChild = uiBeginChild;
+    g_panel.igPushStyleVar = uiPushVar;
+    g_panel.igPopStyleVar = uiPopColor;
+    g_panel.igGetScrollY = uiGetScroll;
+    g_panel.igSetScrollY = uiSetScroll;
+    g_settings = dualSettings(NO_LANGUAGE, DE);
+    g_testLanguage = "en";
+
+    static const char SUBTITLE[] = "sSubtitleText";
+    static const char LINE[] = "Hello <i>there</i>" MARK "00000000101'>Hallo du</font>";
+    rememberLine(SUBTITLE, LINE);
+    expect(!eachRememberedLine(0), "history: nothing outside a conversation");
+    g_openMenu = "DialogueMenu";
+    update(0);
+    rememberLine(SUBTITLE, LINE);
+    rememberLine(SUBTITLE, LINE);
+    rememberLine(SUBTITLE, "Vasco");
+    rememberLine(SUBTITLE, "");
+    rememberLine("sResponseText", LINE);
+    rememberLine("sName", "A name");
+    expect(eachRememberedLine(0) == 2, "history: subtitles only, each once");
+    expect(!*panel() && !g_windows, "history: no panel while the game runs");
+    setFrozen(1);
+    update(0);
+    expectText(panel(), "[H] Conversation history|", "history: only the title at first");
+#define TITLE "[H] Conversation history   [Up] [Down]|"
+    expectText(panelWith(1, 0), TITLE "[EN]|Hello there|[DE]|Hallo du||[EN]|Vasco||",
+               "history: opened by its key");
+    panelWith(1, 0);
+    expect(countOf(panel(), "Vasco") == 1 && g_scrolls == 1 && g_scrollY == 1000,
+           "history: starts at the end, and a held key counts once");
+    Sleep(50);
+    panelWith(0, -1);
+    float up = g_scrollY;
+    Sleep(50);
+    panelWith(0, 1);
+    expect(up < 1000 && g_scrollY > up, "history: scrolls up and down");
+    panelWith(1, 0);
+    expect(!countOf(panel(), "Vasco"), "history: closed by its key");
+    panelWith(1, 0);
+    g_gameLanguageCode = &g_testLanguage;
+    g_testLanguage = "de";
+    expect(countOf(panel(), "Gesprächsverlauf") == 1, "history: title in the game's language");
+    g_testLanguage = "en";
+    g_settings.enabled = 0;
+    expectText(panel(), TITLE "[EN]|Hello there||[EN]|Vasco||", "history: second subtitle off");
+    // the answers: two are offered, twice with the same numbers, and one is chosen
+    rememberChoice(7, "Old answer");
+    rememberChoice(7, LINE);
+    rememberChoice(8, "Goodbye");
+    g_settings.enabled = 1;
+    expect(eachRememberedLine(0) == 2, "history: what could be chosen is not shown");
+    rememberAnswer(9);
+    rememberAnswer(7);
+    expect(eachRememberedLine(0) == 3 && countOf(panel(), ">|[EN]|Hello there|>|[DE]|Hallo du||") == 1,
+           "history: the chosen answer");
+    g_settings.showHistory = 0;
+    expect(!*panel(), "history: can be turned off");
+    g_settings.showHistory = 1;
+    int scrolls = g_scrolls;
+    expect(countOf(panel(), "Vasco") == 1 && g_scrolls == scrolls + 1 && g_alpha < 0.1f,
+           "history: still open the next time, at the newest line");
+    panel();
+    expect(g_scrolls == scrolls + 1 && g_alpha == 1, "history: visible from the second frame on");
+    setFrozen(0);
+    expect(!*panel(), "history: gone when the game continues");
+    static char line[20000]; // long, because the heap counts small blocks in groups
+    memset(line, '.', sizeof line - 1);
+    for (int i = 0; i < 2 * MAX_LINES; i++) {
+        wsprintfA(line, "%d", i);
+        line[lstrlenA(line)] = ' ';
+        rememberLine(SUBTITLE, line);
+    }
+    char oldest[8], newest[8];
+    wsprintfA(oldest, "%d ", MAX_LINES);
+    wsprintfA(newest, "%d ", 2 * MAX_LINES - 1);
+    expect(eachRememberedLine(0) == MAX_LINES && !memcmp(g_lines[0].text, oldest, lstrlenA(oldest)) &&
+               !memcmp(g_lines[MAX_LINES - 1].text, newest, lstrlenA(newest)),
+           "history: the oldest lines make room");
+    u32 before = heapBlocks();
+    g_openMenu = "";
+    update(0);
+    expect(!eachRememberedLine(0) && heapBlocks() <= before - MAX_LINES && !findChoice(7),
+           "history: empty and freed after the conversation");
+}
+
 void start(void) {
     int count;
     wchar_t **arguments = CommandLineToArgvW(GetCommandLineW(), &count);
@@ -705,6 +854,7 @@ void start(void) {
     testFreezeKey();
     testToggleKey();
     testHeldSubtitles();
+    testHistory();
     say("%d failed\n", g_failures);
     ExitProcess(g_failures != 0);
 }

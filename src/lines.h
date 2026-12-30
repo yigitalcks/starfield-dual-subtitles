@@ -18,4 +18,8 @@ const char *findMark(const char *text);
 // firstOnly: the text field cannot show colours. "spaceInFront" bytes are left free before the text.
 char *renderLine(const char *stored, const char *mark, int firstOnly, u32 spaceInFront);
 
+// The same texts without colours, tags or markup, for the conversation panel. "mark" may be 0. Returns how
+// many there are (0 to 2); free each with memFree.
+int plainTexts(const char *stored, const char *mark, char *texts[2], int languages[2]);
+
 const char *chooseLanguageHint(void); // shown while the second subtitle is on but has no language

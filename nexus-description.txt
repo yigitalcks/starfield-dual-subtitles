@@ -15,6 +15,7 @@ The text comes from your own game files. The mod contains no game text and has n
 [list]
 [*][b]J[/b]: show or hide the second subtitle[/*]
 [*][b]U[/b]: freeze the game to read a subtitle, press again to continue[/*]
+[*][b]H[/b]: while a conversation is frozen, show the conversation history in both languages, with your own answers. Scroll with the up and down arrow keys[/*]
 [*]Languages: English, German, French, Spanish, Italian, Polish, Brazilian Portuguese[/*]
 [*]Japanese and Simplified Chinese (see Fonts below)[/*]
 [*]Other languages through community translations (see below)[/*]
@@ -26,6 +27,7 @@ Press F1 in game and open Dual Subtitles.
 [*]Choose the language of each subtitle, or swap them[/*]
 [*]Change the shortcuts for the second subtitle and for freezing the game[/*]
 [*]Change the colours and the language tags, such as [EN] and [DE][/*]
+[*]Turn the conversation history on or off[/*]
 [/list]
 
 [size=5][b]Adding other languages[/b][/size]
@@ -45,12 +47,14 @@ Both subtitles use the same font: the one the game loads for its own language. I
 [/list]
 A font mod must contain the letters of both subtitle languages and support the language your game is set to. For a German game, for example, it usually includes the file Interface\fontconfig_de.txt.
 
+The conversation history uses the font of SFSE Menu Framework. If letters are missing there, turn them on in its settings under Glyph coverage (for example Turkish, Polish or Japanese).
+
 [size=5][b]Requirements[/b][/size]
 [list]
 [*][url=https://www.nexusmods.com/starfield/mods/106]SFSE[/url] (required)[/*]
 [*][url=https://www.nexusmods.com/starfield/mods/18201]SFSE Menu Framework[/url] (required*)[/*]
 [/list]
-[b]*[/b] Only for the settings menu. Without it, set Enabled=1 and SecondLanguage=de (or another language code) in Documents\My Games\Starfield\SFSE\DualSubtitles.ini.
+[b]*[/b] Only for the settings menu and the conversation history. Without it, J and U still work: set Enabled=1 and SecondLanguage=de (or another language code) in Documents\My Games\Starfield\SFSE\DualSubtitles.ini.
 
 Tested on Starfield 1.16.244 (Steam, Linux/Proton) with English and German. A game update may break the mod until it is updated.
 

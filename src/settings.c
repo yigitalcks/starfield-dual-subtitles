@@ -29,6 +29,7 @@ const Settings DEFAULT_SETTINGS = {
     .freezeKey = 'U',
     .showTags = 1,
     .useFirstColor = 0,
+    .showHistory = 1,
     .colors = {[FIRST_TAG] = {0.878f, 0.627f, 0.251f},
                [FIRST_TEXT] = {0.827f, 0.827f, 0.827f},
                [SECOND_TAG] = {0.353f, 0.663f, 1.0f},
@@ -174,6 +175,9 @@ NOINLINE void loadSettings(void) {
     iniGet(L"UseFirstTextColor", value, 64);
     if (value[0])
         s.useFirstColor = value[0] != '0';
+    iniGet(L"ShowHistory", value, 64);
+    if (value[0])
+        s.showHistory = value[0] != '0';
     for (int i = 0; i < 4; i++) {
         iniGet(COLOR_KEYS[i], value, 64);
         colorFromText(value, s.colors[i]);
@@ -195,6 +199,7 @@ NOINLINE void saveSettings(void) {
     iniPut(L"FreezeKey", value);
     iniPut(L"ShowNames", s.showTags ? "1" : "0");
     iniPut(L"UseFirstTextColor", s.useFirstColor ? "1" : "0");
+    iniPut(L"ShowHistory", s.showHistory ? "1" : "0");
     for (int i = 0; i < 4; i++) {
         colorToText(value, s.colors[i]);
         iniPut(COLOR_KEYS[i], value);

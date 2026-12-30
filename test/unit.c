@@ -304,8 +304,7 @@ static void testSettings(void) {
     Settings changed = {.enabled = 1,
                         .first = ES,
                         .second = PL,
-                        .toggleKey = VK_F10,
-                        .freezeKey = 'P',
+                        .keys = {VK_F10, 'P', '7', VK_PRIOR, VK_LEFT},
                         .showTags = 0,
                         .useFirstColor = 1};
     for (int i = 0; i < 4; i++)
@@ -320,11 +319,12 @@ static void testSettings(void) {
     iniPut(L"FirstLanguage", "auto");
     iniPut(L"SecondLanguage", "FR");
     iniPut(L"ToggleKey", "F25");
+    iniPut(L"HistoryKey", "p"); // already the freeze key
     iniPut(L"SecondTextColor", "blue");
     loadSettings();
     expect(
         !g_settings.enabled && g_settings.first == NO_LANGUAGE && g_settings.second == FR &&
-            !g_settings.toggleKey &&
+            !g_settings.keys[TOGGLE_KEY] && !g_settings.keys[HISTORY_KEY] &&
             !memcmp(g_settings.colors[SECOND_TEXT], DEFAULT_SETTINGS.colors[SECOND_TEXT], 3 * sizeof(float)),
         "settings: old and wrong values");
     DeleteFileW(g_settingsPath);
@@ -333,9 +333,16 @@ static void testSettings(void) {
 static void testKeys(void) {
     g_settings = DEFAULT_SETTINGS;
     setKey(FREEZE_KEY, VK_F6);
-    int ok = g_settings.freezeKey == VK_F6 && g_settings.toggleKey == 'J';
-    setKey(TOGGLE_KEY, VK_F6);
-    expect(ok && g_settings.toggleKey == VK_F6 && !g_settings.freezeKey, "keys: one key cannot do both");
+    int ok = g_settings.keys[FREEZE_KEY] == VK_F6 && g_settings.keys[TOGGLE_KEY] == 'J';
+    setKey(HISTORY_KEY, VK_F6);
+    expect(ok && g_settings.keys[HISTORY_KEY] == VK_F6 && !g_settings.keys[FREEZE_KEY] &&
+               g_settings.keys[TOGGLE_KEY] == 'J' && g_settings.keys[UP_KEY] == VK_UP,
+           "keys: one key cannot do both");
+    char name[12];
+    keyToText(name, VK_DOWN);
+    expect(!lstrcmpA(name, "Down") && keyFromText("pagedown") == VK_NEXT && keyFromText("F10") == VK_F10 &&
+               !keyFromText("Upp"),
+           "keys: names");
 }
 
 // ---- translations made by players ----
@@ -726,6 +733,11 @@ static const char *panel(void) {
     return panelWith(0, 0);
 }
 
+static long long uiRegister(void (*drawIt)(void)) {
+    (void)drawIt;
+    return 1;
+}
+
 static void testHistory(void) {
     static const u8 UNDO[] = {0x41, 0x5f, 0x41, 0x5e, 0x41, 0x5d, 0x41, 0x5c, 0x5f, 0x5e, 0x5b, 0x5d}; // pops
     g_freeze.subtitleUpdate = standIn(SIG_SUBTITLE_UPDATE, 16, UNDO, sizeof UNDO, gameUpdateSubtitles);
@@ -764,7 +776,7 @@ static void testHistory(void) {
     setFrozen(1);
     update(0);
     expectText(panel(), "[H] Conversation history|", "history: only the title at first");
-#define TITLE "[H] Conversation history   [Up] [Down]|"
+#define TITLE "[H] Conversation history   [Up]   [Down]|"
     expectText(panelWith(1, 0), TITLE "[EN]|Hello there|[DE]|Hallo du||[EN]|Vasco||",
                "history: opened by its key");
     panelWith(1, 0);
@@ -783,6 +795,22 @@ static void testHistory(void) {
     g_testLanguage = "de";
     expect(countOf(panel(), "Gesprächsverlauf") == 1, "history: title in the game's language");
     g_testLanguage = "en";
+    draw();
+    expect(!countOf(g_page, "history"), "menu: nothing about the history without a panel");
+    g_panel.RegisterHudElement = uiRegister;
+    draw();
+    expect(countOf(g_page, "Show second subtitle|Show conversation history while the game is frozen|") == 1 &&
+               countOf(g_page, "H###key2|") == 1 && countOf(g_page, "Up###key3|") == 1 &&
+               countOf(g_page, "Down###key4|") == 1,
+           "menu: history at the top, and its three keys");
+    click("Remove###clear3");
+    expect(!g_settings.keys[UP_KEY] && g_settings.keys[DOWN_KEY] == VK_DOWN,
+           "menu: a key of the history removed");
+    g_settings.keys[HISTORY_KEY] = VK_F6;
+    expect(countOf(panel(), "[F6] Conversation history   [Down]|") == 1,
+           "history: title names the chosen keys");
+    g_settings.keys[HISTORY_KEY] = 'H';
+    g_settings.keys[UP_KEY] = VK_UP;
     g_settings.enabled = 0;
     expectText(panel(), TITLE "[EN]|Hello there||[EN]|Vasco||", "history: second subtitle off");
     // the answers: two are offered, twice with the same numbers, and one is chosen

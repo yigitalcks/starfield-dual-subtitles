@@ -1,7 +1,8 @@
 # Changelog
 
 ## 1.6.0
-- Added: conversation history. While a conversation is frozen (U), press H to read what has been said so far, in both languages and with your own answers. Scroll with the up and down arrow keys. Needs SFSE Menu Framework
+- Added: conversation history. While a conversation is frozen (U), press H to read what has been said so far, in both languages and with your own answers. Scroll with the up and down arrow keys. All three keys can be changed. Needs SFSE Menu Framework
+- Added: Page Up, Page Down, Home, End and the arrow keys can be chosen as shortcuts
 - Improved: the note about Japanese and Chinese in the settings menu also mentions font mods
 
 ## 1.5.0

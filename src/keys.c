@@ -2,7 +2,7 @@
 #include "freeze.h"
 #include "tables.h"
 
-volatile LONG g_waitingForKey;
+volatile LONG g_waitingForKey = -1;
 
 #define ROUND_MS 20          // time between two looks at the keys
 #define ROUNDS_PER_UPDATE 30 // languages and the settings file follow a change within 600 ms
@@ -38,16 +38,18 @@ static int pressedKey(void) { // one that can be chosen, or 0
     for (int key = VK_F1; key < VK_F1 + 24; key++)
         if (isDown(key))
             return key;
+    for (int key = VK_PRIOR; key <= VK_DOWN; key++) // Page Up, Page Down, End, Home and the arrows
+        if (isDown(key))
+            return key;
     return 0;
 }
 
 void setKey(int which, int key) { // one key cannot do both
     AcquireSRWLockExclusive(&g_lock);
-    int *chosen = which == FREEZE_KEY ? &g_settings.freezeKey : &g_settings.toggleKey;
-    int *other = which == FREEZE_KEY ? &g_settings.toggleKey : &g_settings.freezeKey;
-    *chosen = key;
-    if (*other == key)
-        *other = 0;
+    for (int i = 0; i < KEY_COUNT; i++)
+        if (g_settings.keys[i] == key)
+            g_settings.keys[i] = 0;
+    g_settings.keys[which] = key;
     ReleaseSRWLockExclusive(&g_lock);
     InterlockedExchange(&g_settingsChanged, 1);
 }
@@ -79,16 +81,16 @@ DWORD WINAPI backgroundThread(void *unused) {
     int toggleWasDown = 1, freezeWasDown = 1; // 1: a key that is held right now does not count
     for (int round = 1;; round++) {
         AcquireSRWLockShared(&g_lock);
-        int toggleKey = g_settings.toggleKey, freezeKey = g_settings.freezeKey;
+        int toggleKey = g_settings.keys[TOGGLE_KEY], freezeKey = g_settings.keys[FREEZE_KEY];
         ReleaseSRWLockShared(&g_lock);
 
         watchFreeze();
-        if (g_waitingForKey) {
+        if (g_waitingForKey >= 0) {
             int key = pressedKey();
             if (gameIsInFront() && (key || isDown(VK_ESCAPE))) {
                 if (key)
                     setKey(g_waitingForKey, key);
-                InterlockedExchange(&g_waitingForKey, 0);
+                InterlockedExchange(&g_waitingForKey, -1);
                 toggleWasDown = freezeWasDown = 1;
             }
         } else {

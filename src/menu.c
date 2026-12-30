@@ -161,12 +161,14 @@ static int drawLanguages(Settings *s) {
     return changed;
 }
 
-static int drawKey(int which, int *key, const char *description) { // which: TOGGLE_KEY or FREEZE_KEY
-    char label[96], name[8]; // what follows ### is not shown, but tells ImGui which button it is
+static int drawKey(Settings *s, int which, const char *description) { // which: TOGGLE_KEY, FREEZE_KEY, ...
+    int *key = &s->keys[which];
+    char label[96], name[12]; // what follows ### is not shown, but tells ImGui which button it is
     int changed = 0;
     keyToText(name, *key);
     wsprintfA(label, "%s###key%d",
-              g_waitingForKey == which ? "Press a key: A-Z, 0-9, F1-F24 (Esc cancels)" : name, which);
+              g_waitingForKey == which ? "Press a letter, number, arrow or F key (Esc cancels)" : name,
+              which);
     if (button(label))
         InterlockedExchange(&g_waitingForKey, which);
     sameLine();
@@ -239,18 +241,26 @@ static void drawPage(void) { // works on a copy, which replaces the settings whe
     Settings s = g_settings;
     ReleaseSRWLockShared(&g_lock);
 
+    int hasPanel = g_freeze.addTask && g_panel.RegisterHudElement;
     int changed = checkbox("Show second subtitle", &s.enabled);
+    if (hasPanel) {
+        sameLine();
+        changed |= checkbox("Show conversation history while the game is frozen", &s.showHistory);
+    }
     heading("LANGUAGES");
     changed |= drawLanguages(&s);
     heading("KEYS (click a key to change it)");
-    changed |= drawKey(TOGGLE_KEY, &s.toggleKey, "Show / hide second subtitle");
+    changed |= drawKey(&s, TOGGLE_KEY, "Show / hide second subtitle");
     if (g_freeze.addTask)
-        changed |= drawKey(FREEZE_KEY, &s.freezeKey, "Freeze / continue the game (subtitles stay on screen)");
+        changed |= drawKey(&s, FREEZE_KEY, "Freeze / continue the game (subtitles stay on screen)");
     else
         text("Freezing the game is not available with this game version.");
-    if (g_freeze.addTask && g_panel.RegisterHudElement)
-        changed |= checkbox("Conversation history while the game is frozen (H opens it, arrow keys scroll)",
-                            &s.showHistory);
+    if (hasPanel) {
+        changed |=
+            drawKey(&s, HISTORY_KEY, "Open / close the conversation history (while the game is frozen)");
+        changed |= drawKey(&s, UP_KEY, "Scroll the history up");
+        changed |= drawKey(&s, DOWN_KEY, "Scroll the history down");
+    }
     heading("COLOURS");
     changed |= drawColors(&s);
     heading("PREVIEW");
@@ -302,7 +312,12 @@ static const char *panelTitle(void) { // in the language of the game; English fo
 
 // The panel is only a picture on top of the game, and its keys are read here. A window of the framework that
 // can be clicked would take mouse, cursor and keys away from the game, which locked up conversations.
-#define PANEL_KEY 'H'
+static void appendKeyName(char *title, const Settings *s, int which, const char *format) {
+    char name[12];
+    keyToText(name, s->keys[which]);
+    if (s->keys[which])
+        wsprintfA(title + lstrlenA(title), format, name);
+}
 
 static void showPanel(int keyIsHeld, int direction) { // direction: 1 = scroll down, -1 = scroll up
     static int isOpen, wasShown, keyWasHeld;
@@ -313,7 +328,8 @@ static void showPanel(int keyIsHeld, int direction) { // direction: 1 = scroll d
     AcquireSRWLockShared(&g_lock);
     g_panelSettings = g_settings;
     ReleaseSRWLockShared(&g_lock);
-    if (!g_frozen || !g_panelSettings.showHistory || !eachRememberedLine(0)) {
+    if (!g_frozen || !g_panelSettings.showHistory || !g_panelSettings.keys[HISTORY_KEY] ||
+        !eachRememberedLine(0)) {
         wasShown = 0;
         return;
     }
@@ -340,8 +356,13 @@ static void showPanel(int keyIsHeld, int direction) { // direction: 1 = scroll d
     enum { ALPHA = 0 };
     g_panel.igPushStyleVar(ALPHA, isNew ? 0.01f : 1.0f);
     if (g_panel.igBegin("###DualSubtitlesHistory", 0, FLAGS)) {
-        char title[96];
-        wsprintfA(title, isOpen ? "[%c] %s   [Up] [Down]" : "[%c] %s", PANEL_KEY, panelTitle());
+        char title[128] = "";
+        appendKeyName(title, &g_panelSettings, HISTORY_KEY, "[%s] ");
+        lstrcatA(title, panelTitle());
+        if (isOpen) {
+            appendKeyName(title, &g_panelSettings, UP_KEY, "   [%s]");
+            appendKeyName(title, &g_panelSettings, DOWN_KEY, "   [%s]");
+        }
         text(title);
         if (isOpen) {
             g_panel.igSetNextWindowBgAlpha(0); // the lines have no background of their own
@@ -363,8 +384,15 @@ static void showPanel(int keyIsHeld, int direction) { // direction: 1 = scroll d
 }
 
 static void drawPanel(void) { // in every frame
-    int frozen = g_frozen;    // otherwise the keys are of no interest
-    showPanel(frozen && isKeyHeld(PANEL_KEY), frozen ? isKeyHeld(VK_DOWN) - isKeyHeld(VK_UP) : 0);
+    if (!g_frozen) {
+        showPanel(0, 0);
+        return; // the keys are of no interest
+    }
+    int keys[KEY_COUNT];
+    AcquireSRWLockShared(&g_lock);
+    memcpy(keys, g_settings.keys, sizeof keys);
+    ReleaseSRWLockShared(&g_lock);
+    showPanel(isKeyHeld(keys[HISTORY_KEY]), isKeyHeld(keys[DOWN_KEY]) - isKeyHeld(keys[UP_KEY]));
 }
 
 // ---- connecting to the framework ----

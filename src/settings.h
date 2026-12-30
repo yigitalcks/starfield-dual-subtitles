@@ -21,14 +21,16 @@ int addLanguage(const char *code);      // 0 = already known, not a language cod
 
 enum { FIRST_TAG, FIRST_TEXT, SECOND_TAG, SECOND_TEXT }; // positions in Settings.colors
 
+enum { TOGGLE_KEY, FREEZE_KEY, HISTORY_KEY, UP_KEY, DOWN_KEY, KEY_COUNT }; // positions in Settings.keys
+
 typedef struct {
-    int enabled;              // show the second subtitle
-    int first, second;        // languages, or NO_LANGUAGE
-    int toggleKey, freezeKey; // virtual key codes, 0 = no key
-    int showTags;             // [EN] and [DE] in front of the lines
-    int useFirstColor;        // colour the text of the first subtitle too
-    int showHistory;          // show the conversation so far while the game is frozen
-    float colors[4][3];       // red, green, blue from 0 to 1
+    int enabled;         // show the second subtitle
+    int first, second;   // languages, or NO_LANGUAGE
+    int keys[KEY_COUNT]; // virtual key codes, 0 = no key
+    int showTags;        // [EN] and [DE] in front of the lines
+    int useFirstColor;   // colour the text of the first subtitle too
+    int showHistory;     // show the conversation so far while the game is frozen
+    float colors[4][3];  // red, green, blue from 0 to 1
 } Settings;
 
 extern const Settings DEFAULT_SETTINGS;
@@ -44,5 +46,5 @@ void saveSettings(void);
 
 void colorToText(char *text, const float *color);  // "#RRGGBB", needs 8 characters
 int colorFromText(const char *text, float *color); // 0 = not a colour, which is then left unchanged
-void keyToText(char *text, int key);               // "J", "F10" or "None"
-int keyFromText(const char *text);                 // A-Z, 0-9, F1-F24; anything else = 0
+void keyToText(char *text, int key);               // "J", "F10", "Up" or "None"; needs 12 characters
+int keyFromText(const char *text);                 // A-Z, 0-9, F1-F24, Up, Down, ...; anything else = 0

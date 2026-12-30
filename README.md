@@ -5,7 +5,7 @@ An SFSE plugin for Starfield that shows dialogue subtitles in two languages at o
 Download and user guide: [Nexus Mods](https://www.nexusmods.com/starfield/mods/19312)
 
 - **J** shows or hides the second subtitle, **U** freezes the game while the subtitles stay on screen.
-- While a conversation is frozen, **H** shows what has been said so far, in both languages and with your own answers. The up and down arrow keys scroll. This needs SFSE Menu Framework.
+- While a conversation is frozen, **H** shows what has been said so far, in both languages and with your own answers. The up and down arrow keys scroll. These keys can be changed too. This needs SFSE Menu Framework.
 - Languages, keys and colours are changed in game through [SFSE Menu Framework](https://www.nexusmods.com/starfield/mods/18201) (F1 > Dual Subtitles), or in `Documents\My Games\Starfield\SFSE\DualSubtitles.ini`.
 - The second subtitle is off until you turn it on and choose its language.
 

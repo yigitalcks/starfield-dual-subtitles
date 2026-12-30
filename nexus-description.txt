@@ -15,7 +15,7 @@ The text comes from your own game files. The mod contains no game text and has n
 [list]
 [*][b]J[/b]: show or hide the second subtitle[/*]
 [*][b]U[/b]: freeze the game to read a subtitle, press again to continue[/*]
-[*][b]H[/b]: while a conversation is frozen, show the conversation history in both languages, with your own answers. Scroll with the up and down arrow keys[/*]
+[*][b]H[/b]: while a conversation is frozen, show the conversation history in both languages as well as your own answers. Scroll with the up and down arrow keys[/*]
 [*]Languages: English, German, French, Spanish, Italian, Polish, Brazilian Portuguese[/*]
 [*]Japanese and Simplified Chinese (see Fonts below)[/*]
 [*]Other languages through community translations (see below)[/*]
@@ -25,8 +25,8 @@ The text comes from your own game files. The mod contains no game text and has n
 Press F1 in game and open Dual Subtitles.
 [list]
 [*]Choose the language of each subtitle, or swap them[/*]
-[*]Change the shortcuts for the second subtitle and for freezing the game[/*]
 [*]Change the colours and the language tags, such as [EN] and [DE][/*]
+[*]Change the shortcuts[/*]
 [*]Turn the conversation history on or off[/*]
 [/list]
 

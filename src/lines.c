@@ -266,15 +266,18 @@ NOINLINE char *renderLine(const char *stored, const char *mark, int firstOnly, u
 // ---- the texts for the conversation panel ----
 static char *withoutMarkup(const Text *text) {
     char *result = memAlloc((size_t)text->length + 1), *to = result;
-    int inTag = 0;
     for (u32 i = 0; result && i < text->length; i++) {
-        char c = (char)text->bytes[i];
-        if (c == '<')
-            inTag = 1;
-        if (!inTag)
-            *to++ = c;
-        if (c == '>')
-            inTag = 0;
+        const u8 *at = text->bytes + i;
+        u32 end = i;
+        while (*at == '<' && end < text->length && text->bytes[end] != '>')
+            end++;
+        if (*at != '<' || end == text->length) { // a "<" that is never closed is not a tag
+            *to++ = (char)*at;
+            continue;
+        }
+        if (end - i >= 3 && !memcmp(at, "<br", 3))
+            *to++ = '\n';
+        i = end;
     }
     if (result)
         *to = 0;

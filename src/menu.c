@@ -319,8 +319,10 @@ static void appendKeyName(char *title, const Settings *s, int which, const char 
         wsprintfA(title + lstrlenA(title), format, name);
 }
 
+static int g_historyKeyWasHeld;
+
 static void showPanel(int keyIsHeld, int direction) { // direction: 1 = scroll down, -1 = scroll up
-    static int isOpen, wasShown, keyWasHeld;
+    static int isOpen, wasShown;
     static u32 lastFrame;
     u32 now = GetTickCount(), passed = now - lastFrame; // milliseconds
     lastFrame = now;
@@ -333,8 +335,8 @@ static void showPanel(int keyIsHeld, int direction) { // direction: 1 = scroll d
         wasShown = 0;
         return;
     }
-    int toggled = keyIsHeld && !keyWasHeld;
-    keyWasHeld = keyIsHeld;
+    int toggled = keyIsHeld && !g_historyKeyWasHeld;
+    g_historyKeyWasHeld = keyIsHeld;
     isOpen ^= toggled; // at first there is only the title; after that it stays as the user left it
     int isNew = toggled || !wasShown;
     wasShown = 1;
@@ -388,11 +390,13 @@ static void drawPanel(void) { // in every frame
         showPanel(0, 0);
         return; // the keys are of no interest
     }
-    int keys[KEY_COUNT];
+    int choosing = g_waitingForKey >= 0, keys[KEY_COUNT]; // read before the keys: a new one is stored first
     AcquireSRWLockShared(&g_lock);
     memcpy(keys, g_settings.keys, sizeof keys);
     ReleaseSRWLockShared(&g_lock);
-    showPanel(isKeyHeld(keys[HISTORY_KEY]), isKeyHeld(keys[DOWN_KEY]) - isKeyHeld(keys[UP_KEY]));
+    if (choosing) // a key that is pressed on the settings page must not open or close the panel
+        g_historyKeyWasHeld = 1;
+    showPanel(choosing || isKeyHeld(keys[HISTORY_KEY]), isKeyHeld(keys[DOWN_KEY]) - isKeyHeld(keys[UP_KEY]));
 }
 
 // ---- connecting to the framework ----

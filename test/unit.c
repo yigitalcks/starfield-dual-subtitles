@@ -795,6 +795,18 @@ static void testHistory(void) {
     g_testLanguage = "de";
     expect(countOf(panel(), "Gesprächsverlauf") == 1, "history: title in the game's language");
     g_testLanguage = "en";
+    g_waitingForKey = HISTORY_KEY; // a key is being chosen, and is still held afterwards
+    g_page[0] = 0;
+    drawPanel();
+    int stayedOpen = countOf(g_page, "Vasco");
+    g_waitingForKey = -1;
+    expect(stayedOpen == 1 && countOf(panelWith(1, 0), "Vasco") == 1,
+           "history: choosing a key does not close it");
+    panel();
+    Text markup = {(const u8 *)"Stop.<br>Who <i>goes</i> there? 1 < 2", 37, EN};
+    char *plain = withoutMarkup(&markup);
+    expectText(plain, "Stop.\nWho goes there? 1 < 2", "history: line breaks, and a sign that is not a tag");
+    memFree(plain);
     draw();
     expect(!countOf(g_page, "history"), "menu: nothing about the history without a panel");
     g_panel.RegisterHudElement = uiRegister;

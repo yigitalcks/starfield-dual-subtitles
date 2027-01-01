@@ -13,14 +13,17 @@ The text is read from your own game files and combined in memory. Neither the mo
 
 ## Adding a language the game does not have
 
-Put the translation's dialogue files into the game's `Data\strings` folder, with their own language code at the end of the name, for example for Turkish:
+Put the translation's dialogue files into one of these folders:
+
+- `Data\strings` in the game's folder
+- `Documents\My Games\Starfield\Data\strings` (used first if a file is in both)
+
+The files need their own language code at the end of the name, for example for Turkish:
 
 ```
-Data\strings\starfield_tr.ilstrings
-Data\strings\shatteredspace_tr.ilstrings
+starfield_tr.ilstrings
+shatteredspace_tr.ilstrings
 ```
-
-`Documents\My Games\Starfield\Data\strings` works too. If a file is in both folders, the one in Documents is used.
 
 The language then appears in the settings next to the official ones, and the game's own languages stay as they are. `starfield_<code>.ilstrings` is required, the files of other plugins are optional. Many translations are named `_en` because they replace English: rename those files to their own code, and do not install the original translation as well.
 

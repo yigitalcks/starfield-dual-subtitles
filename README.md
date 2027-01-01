@@ -20,6 +20,8 @@ Data\strings\starfield_tr.ilstrings
 Data\strings\shatteredspace_tr.ilstrings
 ```
 
+`Documents\My Games\Starfield\Data\strings` works too. If a file is in both folders, the one in Documents is used.
+
 The language then appears in the settings next to the official ones, and the game's own languages stay as they are. `starfield_<code>.ilstrings` is required, the files of other plugins are optional. Many translations are named `_en` because they replace English: rename those files to their own code, and do not install the original translation as well.
 
 Both subtitles are drawn with the font the game loads for its own language, so that font must contain the letters of both. The normal one lacks some letters (for Turkish: ş Ş Ğ İ). They need a font mod that has the letters of both languages and is made for the language the game is set to (`fontconfig_<language>.txt`).

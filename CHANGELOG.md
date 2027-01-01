@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.6.1
+- Fixed: translations installed in Documents\My Games\Starfield\Data are now found, for example the Russian one
+- Fixed: a game set to a language the mod does not know was treated as English, so that English could not be shown as the second subtitle
+
 ## 1.6.0
 - Added: conversation history. While a conversation is frozen (U), press H to read what has been said so far, in both languages and with your own answers. Scroll with the up and down arrow keys. All three keys can be changed. Needs SFSE Menu Framework
 - Added: Page Up, Page Down, Home, End and the arrow keys can be chosen as shortcuts

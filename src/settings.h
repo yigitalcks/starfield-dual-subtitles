@@ -13,7 +13,8 @@ typedef struct {
     int ownFont;   // the game has its letters only when the game itself is in this language
 } Language;
 
-// The official languages, followed by those of installed translations. Fixed once the game has started.
+// The official languages, followed by those of installed translations. The game's own language may be
+// added when it loads its first table; after that the list is fixed.
 extern Language g_languages[MAX_LANGUAGES];
 extern int g_languageCount;
 int languageFromCode(const char *code); // position in the list above, or -1

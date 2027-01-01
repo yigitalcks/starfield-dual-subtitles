@@ -22,7 +22,7 @@
 #include "menu.h"
 #include "sfse.h"
 
-// VERSION ("1.6.0") and PLUGIN_VERSION (10600) come from build.sh.
+// VERSION ("1.6.1") and PLUGIN_VERSION (10601) come from build.sh.
 
 __declspec(dllexport) SFSEPluginVersionData SFSEPlugin_Version = {
     .dataVersion = 1,
@@ -62,6 +62,10 @@ NOINLINE static void setUpFiles(void) {
         for (int i = 0; i < 3; i++) {
             lstrcatW(folder, FOLDERS[i]);
             CreateDirectoryW(folder, 0);
+            if (i == 1) { // ...\My Games\Starfield
+                lstrcpyW(g_documentsDataDir, folder);
+                lstrcatW(g_documentsDataDir, L"\\Data\\");
+            }
         }
         lstrcpyW(g_settingsPath, folder);
         lstrcatW(g_settingsPath, L"\\DualSubtitles.ini");

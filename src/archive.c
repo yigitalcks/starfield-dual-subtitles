@@ -1,6 +1,6 @@
 #include "archive.h"
 
-wchar_t g_dataDir[MAX_PATH * 2];
+wchar_t g_dataDir[MAX_PATH * 2], g_documentsDataDir[MAX_PATH * 2];
 
 // ---- file access ----
 static int readAt(HANDLE file, u64 offset, void *to, u32 n) {
@@ -18,6 +18,22 @@ static HANDLE openForReading(const wchar_t *path) {
 static void dataPath(wchar_t *path, const wchar_t *name) {
     lstrcpyW(path, g_dataDir);
     lstrcatW(path, name);
+}
+
+// A loose file. The one in Documents wins, as in the game.
+static HANDLE openLooseFile(const wchar_t *name) {
+    wchar_t path[MAX_PATH * 3];
+    HANDLE file = INVALID_HANDLE_VALUE;
+    if (g_documentsDataDir[0]) {
+        lstrcpyW(path, g_documentsDataDir);
+        lstrcatW(path, name);
+        file = openForReading(path);
+    }
+    if (file == INVALID_HANDLE_VALUE) {
+        dataPath(path, name);
+        file = openForReading(path);
+    }
+    return file;
 }
 
 // Compares file names: capitals do not matter, \ and / are the same. "name" has a length and no 0 at the end.
@@ -162,8 +178,7 @@ NOINLINE u8 *loadTableFile(const char *plugin, const char *language, u32 *size) 
     // A loose file wins over the archives.
     wchar_t wideName[220], path[MAX_PATH * 3];
     MultiByteToWideChar(CP_ACP, 0, name, -1, wideName, 220);
-    dataPath(path, wideName);
-    HANDLE file = openForReading(path);
+    HANDLE file = openLooseFile(wideName);
     u64 offset = 0;
     u32 n = 0;
     if (file != INVALID_HANDLE_VALUE) {
@@ -206,9 +221,10 @@ NOINLINE u8 *loadTableFile(const char *plugin, const char *language, u32 *size) 
 #define TRANSLATION_START "starfield_"
 #define TRANSLATION_END ".ilstrings"
 
-NOINLINE void findInstalledTranslations(void) {
+NOINLINE static void findTranslationsIn(const wchar_t *dataDir) {
     wchar_t pattern[MAX_PATH * 3];
-    dataPath(pattern, L"strings\\starfield_*.ilstrings");
+    lstrcpyW(pattern, dataDir);
+    lstrcatW(pattern, L"strings\\starfield_*.ilstrings");
     WIN32_FIND_DATAW found;
     HANDLE search = FindFirstFileW(pattern, &found);
     if (search == INVALID_HANDLE_VALUE)
@@ -229,4 +245,10 @@ NOINLINE void findInstalledTranslations(void) {
                     g_languages[g_languageCount - 1].code);
     } while (FindNextFileW(search, &found));
     FindClose(search);
+}
+
+void findInstalledTranslations(void) {
+    if (g_documentsDataDir[0])
+        findTranslationsIn(g_documentsDataDir);
+    findTranslationsIn(g_dataDir);
 }

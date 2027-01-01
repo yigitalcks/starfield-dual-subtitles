@@ -4,6 +4,7 @@
 
 extern char **g_gameLanguageCode; // the game's own setting, such as "de"; 0 when it was not found
 void findGameLanguage(void);      // searches for it once
+void addGameLanguage(void);       // makes it known when it is neither official nor an installed translation
 int gameLanguage(void);           // English when it is unknown
 
 // The two languages to show. The second is NO_LANGUAGE when it was not chosen or is the same as the first.

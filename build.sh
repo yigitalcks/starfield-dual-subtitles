@@ -5,7 +5,7 @@
 set -eu
 cd "$(dirname "$0")"
 
-VERSION=1.6.0 # the only place; a release needs the tag v1.6.0
+VERSION=1.6.1 # the only place; a release needs the tag v1.6.1
 
 WINE_INCLUDE=${WINE_INCLUDE:-/usr/include/wine}
 WINE_LIB=${WINE_LIB:-/usr/lib/wine/x86_64-windows}
@@ -13,7 +13,7 @@ for needed in "$WINE_INCLUDE/windows/windows.h" "$WINE_LIB/libkernel32.a"; do
   [ -f "$needed" ] || { echo "Not found: $needed (set WINE_INCLUDE and WINE_LIB)" >&2; exit 1; }
 done
 
-# 1.6.0 -> 10600, the number that SFSE writes into its log
+# 1.6.1 -> 10601, the number that SFSE writes into its log
 PLUGIN_VERSION=$(echo "$VERSION" | awk -F. '{ print $1 * 10000 + $2 * 100 + $3 }')
 LIBS="$WINE_LIB/libkernel32.a $WINE_LIB/libuser32.a $WINE_LIB/libshell32.a"
 # A Windows DLL without the C library: -ffreestanding -nostdinc -fno-stack-protector -mno-stack-arg-probe

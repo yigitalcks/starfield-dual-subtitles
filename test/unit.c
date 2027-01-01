@@ -391,6 +391,59 @@ static void testTranslations(void) {
     findInstalledTranslations();
 }
 
+static void testDocumentsFolder(void) { // translations in Documents\My Games\Starfield\Data
+    wchar_t folder[MAX_PATH * 2];
+    lstrcpyW(folder, g_folder);
+    lstrcatW(folder, L"documents\\");
+    CreateDirectoryW(folder, 0);
+    lstrcpyW(g_dataDir, folder); // writeFile writes there
+    wchar_t strings[MAX_PATH * 3];
+    dataPath(strings, L"strings");
+    CreateDirectoryW(strings, 0);
+    WRITE_TABLE(L"starfield_ru.ILSTRINGS", GERMAN);
+    WRITE_TABLE(L"starfield_it.ilstrings", FRENCH); // also in the game's folder, with other lines
+    lstrcpyW(g_dataDir, g_folder);
+
+    int before = g_languageCount;
+    g_documentsDataDir[0] = 0;
+    findInstalledTranslations();
+    int ignored = g_languageCount == before;
+    lstrcpyW(g_documentsDataDir, folder);
+    findInstalledTranslations();
+    int russian = languageFromCode("ru");
+    expect(ignored && russian >= 0 && g_languageCount == before + 1, "documents: translation found");
+
+    startGame("ru", dualSettings(NO_LANGUAGE, EN));
+    expectText(show(store(BOARDERS)), DUAL("RU", BOARDERS_DE, "EN", BOARDERS_EN),
+               "documents: game in that language, English second");
+    startGame("en", dualSettings(NO_LANGUAGE, russian));
+    expectText(show(store(BOARDERS)), DUAL("EN", BOARDERS_EN, "RU", BOARDERS_DE),
+               "documents: as the second subtitle");
+    startGame("en", dualSettings(NO_LANGUAGE, IT));
+    expectText(show(store(BOARDERS)), DUAL("EN", BOARDERS_EN, "IT", BOARDERS_FR),
+               "documents: wins over the game's folder");
+    g_documentsDataDir[0] = 0;
+    g_languageCount = before;
+}
+
+static void testUnknownGameLanguage(void) { // its files are somewhere the mod does not look
+    int before = g_languageCount, first, second;
+    Settings s = dualSettings(NO_LANGUAGE, EN);
+    g_testLanguage = "ru";
+    chooseLanguages(&s, &first, &second);
+    int wasHidden = second == NO_LANGUAGE;
+    addGameLanguage();
+    chooseLanguages(&s, &first, &second);
+    expect(wasHidden && first == before && second == EN && !lstrcmpA(g_languages[first].name, "Russian"),
+           "game language: an unknown one is not taken for English");
+    g_testLanguage = "";
+    addGameLanguage();
+    g_testLanguage = "en";
+    addGameLanguage();
+    expect(g_languageCount == before + 1, "game language: nothing is added for known or empty codes");
+    g_languageCount = before;
+}
+
 // ---- menu.c: a stand-in for SFSE Menu Framework ----
 static char g_page[4000]; // all texts of the page that was drawn last
 static const char *g_clicked = "";
@@ -886,6 +939,8 @@ void start(void) {
     testLanguageChoice();
     testKeys();
     testTranslations();
+    testDocumentsFolder();
+    testUnknownGameLanguage();
     testMenu();
     startGame("en", dualSettings(NO_LANGUAGE, DE));
     testManyThreads(&g_game);

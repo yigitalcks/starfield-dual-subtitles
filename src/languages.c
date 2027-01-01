@@ -51,11 +51,19 @@ int gameLanguage(void) {
     return language < 0 ? 0 : language;
 }
 
+// Without this, a game in Russian whose files were not found would count as English, and English could not be
+// chosen as the second subtitle.
+void addGameLanguage(void) {
+    if (g_gameLanguageCode && *g_gameLanguageCode && addLanguage(*g_gameLanguageCode))
+        logLine("The game is set to a language without known files: %s", *g_gameLanguageCode);
+}
+
 NOINLINE void findGameLanguage(void) {
     if (g_searched)
         return;
     g_searched = 1;
     g_gameLanguageCode = findGameSetting((u8 *)GetModuleHandleW(0), "sLanguage:General");
+    addGameLanguage();
     if (g_gameLanguageCode)
         logLine("The game's subtitles are in %s", g_languages[gameLanguage()].name);
     else

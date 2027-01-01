@@ -26,7 +26,9 @@ The language then appears in the settings next to the official ones, and the gam
 
 Both subtitles are drawn with the font the game loads for its own language, so that font must contain the letters of both. The normal one lacks some letters (for Turkish: ş Ş Ğ İ). They need a font mod that has the letters of both languages and is made for the language the game is set to (`fontconfig_<language>.txt`).
 
-The conversation history uses the font of SFSE Menu Framework instead. If letters are missing there, turn them on in its settings under *Glyph coverage*, for example Turkish, Polish or Japanese.
+Some translations bring such a font, but only for a game set to their own language. To use it with Russian subtitles in an English game, for example, go to the `Interface` folder where the translation is installed, copy `fontconfig_ru.txt` and name the copy `fontconfig_en.txt`. Menus use that font too. Deleting the copy undoes it.
+
+The conversation history uses the font of SFSE Menu Framework instead. If letters are missing there, press F1, click the small *Options* in the top left corner of the window, then *Open Settings* > *Fonts*, and turn them on under *Glyph coverage*, for example Cyrillic, Turkish, Polish or Japanese.
 
 ## Building
 

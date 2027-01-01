@@ -567,15 +567,41 @@ static void testMenu(void) {
            "menu: the first subtitle's language is refused as second");
 
     static const char OTHER_FONT[] = "need the game itself in that language",
-                      TRANSLATION[] = "not part of the game";
+                      TRANSLATION[] = "not part of the game",
+                      COPY[] = "copy fontconfig_tr.txt and name the copy fontconfig_en.txt";
     ok = !countOf(g_page, OTHER_FONT) && !countOf(g_page, TRANSLATION);
     pick(1, languageFromCode("ja"));
     draw();
     ok &= countOf(g_page, OTHER_FONT) == 1 && !countOf(g_page, TRANSLATION);
     pick(1, languageFromCode("tr"));
     draw();
-    ok &= !countOf(g_page, OTHER_FONT) && countOf(g_page, TRANSLATION) == 1;
+    ok &= !countOf(g_page, OTHER_FONT) && countOf(g_page, TRANSLATION) == 1 && countOf(g_page, COPY) == 1;
     expect(ok && shows(EN, languageFromCode("tr")), "menu: notes about missing letters");
+    g_testLanguage = "tr";
+    pick(1, EN);
+    draw();
+    ok = !countOf(g_page, TRANSLATION) && !countOf(g_page, "copy fontconfig");
+    g_testLanguage = "ja";
+    g_settings = dualSettings(NO_LANGUAGE, languageFromCode("tr"));
+    draw();
+    ok &= countOf(g_page, TRANSLATION) == 1 && !countOf(g_page, "copy fontconfig");
+    g_testLanguage = "en";
+    expect(ok, "menu: the font is only to be copied when that helps");
+
+    void *addTask = g_freeze.addTask, *registerPanel = g_panel.RegisterHudElement;
+    g_settings = dualSettings(NO_LANGUAGE, languageFromCode("tr"));
+    draw();
+    ok = !countOf(g_page, "Glyph coverage"); // there is no history yet
+    g_freeze.addTask = (void *)draw;
+    g_panel.RegisterHudElement = (void *)draw;
+    draw();
+    ok &= countOf(g_page, "Glyph coverage") == 1;
+    g_settings = dualSettings(NO_LANGUAGE, DE);
+    draw();
+    ok &= !countOf(g_page, "Glyph coverage");
+    g_freeze.addTask = addTask;
+    g_panel.RegisterHudElement = registerPanel;
+    expect(ok, "menu: note about letters in the history");
 }
 
 // ---- freeze.c: stand-ins for the game's objects ----

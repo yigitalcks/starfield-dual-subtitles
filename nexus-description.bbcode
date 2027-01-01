@@ -49,7 +49,15 @@ Both subtitles use the same font: the one the game loads for its own language. I
 [/list]
 A font mod must contain the letters of both subtitle languages and support the language your game is set to. For a German game, for example, it usually includes the file Interface\fontconfig_de.txt.
 
-The conversation history uses the font of SFSE Menu Framework. If letters are missing there, turn them on in its settings under Glyph coverage (for example Turkish, Polish or Japanese).
+Some translations bring a font, but only for a game set to their own language. Example: Russian subtitles in an English game.
+[list=1]
+[*]Go to the Data\Interface folder where the translation is installed.[/*]
+[*]Copy fontconfig_ru.txt and name the copy fontconfig_en.txt.[/*]
+[*]Restart the game.[/*]
+[/list]
+The menus use that font too. To undo it, delete fontconfig_en.txt.
+
+The conversation history uses the font of SFSE Menu Framework. If letters are missing there, press F1, click the small "Options" in the top left corner of the window, then Open Settings > Fonts, and turn them on under Glyph coverage (for example Cyrillic, Turkish, Polish or Japanese).
 
 [size=5][b]Requirements[/b][/size]
 [list]

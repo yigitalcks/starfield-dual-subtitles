@@ -148,16 +148,36 @@ static int drawLanguages(Settings *s) {
         s->second = shown[0];
         changed = 1;
     }
-    int needsGameFont = 0, isTranslation = 0;
+    int needsGameFont = 0, translation = NO_LANGUAGE, needsGlyphs = 0;
     for (int i = 0; i < 2; i++) {
-        needsGameFont |= shown[i] >= 0 && shown[i] != game && g_languages[shown[i]].ownFont;
-        isTranslation |= shown[i] >= OFFICIAL_LANGUAGES;
+        if (shown[i] < 0)
+            continue;
+        int isTranslation = shown[i] >= OFFICIAL_LANGUAGES, ownFont = g_languages[shown[i]].ownFont;
+        needsGameFont |= shown[i] != game && ownFont;
+        if (isTranslation && shown[i] != game)
+            translation = shown[i];
+        needsGlyphs |= isTranslation || ownFont || !lstrcmpA(g_languages[shown[i]].code, "pl");
     }
     if (needsGameFont)
         text("Japanese and Chinese need the game itself in that language, or a font mod with their "
              "characters.");
-    if (isTranslation)
+    if (translation >= 0) {
+        char line[160];
         text("This translation is not part of the game. If letters are missing, install a font mod for it.");
+        if (!g_languages[game].ownFont) { // the copy would take the game's own letters away
+            wsprintfA(
+                line,
+                "If its font is installed: in Data\\Interface, copy fontconfig_%s.txt and name the copy "
+                "fontconfig_%s.txt.",
+                g_languages[translation].code, g_languages[game].code);
+            text(line);
+        }
+    }
+    if (needsGlyphs && s->showHistory && g_freeze.addTask && g_panel.RegisterHudElement) {
+        text("If letters are missing in the conversation history: click Options (top left corner of this "
+             "window),");
+        text("Open Settings, Fonts, and turn on the language or Cyrillic under Glyph coverage.");
+    }
     return changed;
 }
 
